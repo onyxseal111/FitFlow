@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FitFlow – Accueil ▸ Morphologie ▸ Programme + Vidéos réelles</title>
+  <style>
+    :root{
+      --bg:#0f1117; --surface:#141821; --glass:rgba(255,255,255,.06); --stroke:rgba(255,255,255,.10);
+      --text:#e9f0ff; --muted:#b5c0d9; --accent:#5ef2c8; --accent2:#8ea2ff; --accent3:#ffb86b;
+      --ok:#42d77b; --warn:#ffb14a; --err:#ff6b6b; --info:#76d1ff;
+      --radius:18px; --shadow:0 14px 34px rgba(0,0,0,.35), inset 0 0 0 1px var(--stroke);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:
+      radial-gradient(1000px 700px at 110% -10%, #192233 30%, transparent 60%),
+      radial-gradient(1000px 700px at -10% 120%, #1a2231 25%, transparent 60%), var(--bg);
+      color:var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;}
+
+    .wrap{max-width:1120px;margin:0 auto;padding:22px}
+    .card{background:var(--glass);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+    .btn{appearance:none;border:0;cursor:pointer;font-weight:900;letter-spacing:.2px;padding:12px 16px;border-radius:14px;box-shadow:var(--shadow);transition:transform .12s ease}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),#27caa4);color:#031711}
+    .btn-alt{background:linear-gradient(135deg,var(--accent2),#5c77ff);color:#0d1021}
+    .btn-ghost{background:var(--glass);color:var(--text)}
+    .btn-disabled{opacity:.6;cursor:not-allowed}
+
+    header.hero{padding:16px 0;border-bottom:1px solid var(--stroke);position:sticky;top:0;backdrop-filter:blur(8px);z-index:5;background:linear-gradient(180deg, rgba(20,24,33,.9), rgba(20,24,33,.5));}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:12px;box-shadow:var(--shadow);background:conic-gradient(from 180deg,var(--accent),var(--accent2),var(--accent3),var(--accent));}
+
+    .grid{display:grid;gap:18px}
+    @media(min-width:900px){.grid-2{grid-template-columns:1.1fr .9fr}}
+
+    /* STEPS */
+    .step{display:none}
+    .step.active{display:block}
+    .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--stroke);color:var(--muted);font-weight:800}
+
+    .avatar-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+    .avatar{padding:12px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--stroke);cursor:pointer;position:relative}
+    .avatar input{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .avatar.selected{outline:2px solid var(--accent)}
+
+    /* Inputs */
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    .input{background:rgba(255,255,255,.04);border-radius:14px;box-shadow:inset 0 0 0 1px var(--stroke);padding:10px 12px}
+    select, input[type="number"], input[type="range"]{width:100%;border:0;background:transparent;color:var(--text);font-weight:800}
+    input[type="range"]{accent-color:var(--accent)}
+
+    /* Tabs */
+    .tabs{display:flex;gap:10px;background:rgba(255,255,255,.04);border-radius:999px;box-shadow:inset 0 0 0 1px var(--stroke);padding:6px}
+    .tab{padding:8px 14px;border-radius:999px;font-weight:900;color:var(--muted);cursor:pointer}
+    .tab.active{background:linear-gradient(135deg,var(--accent3),#ffd39a);color:#19140b}
+
+    /* Tables */
+    table{width:100%;border-collapse:separate;border-spacing:0 8px}
+    th{text-align:left;font-size:12px;color:var(--muted)}
+    td,th{padding:10px}
+    tr{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--stroke);border-radius:12px}
+    tr td:first-child, tr th:first-child{border-top-left-radius:12px;border-bottom-left-radius:12px}
+    tr td:last-child, tr th:last-child{border-top-right-radius:12px;border-bottom-right-radius:12px}
+
+    /* Gauges */
+    .gauge{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin:6px 0}
+    .bar{height:10px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--stroke);overflow:hidden}
+    .fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+
+    /* Video container */
+    .video-wrap{display:flex;align-items:center;gap:10px}
+    video.mv{width:260px;height:146px;border-radius:12px;box-shadow:var(--shadow);background:#0c121b;outline:1px solid var(--stroke)}
+
+    /* Cartoon fallback */
+    .vid{width:260px;height:146px;border-radius:12px;background:linear-gradient(135deg,#2a3040,#151b26);position:relative;box-shadow:var(--shadow);overflow:hidden}
+    .joint{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+    @keyframes arm{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-14deg)}}
+    @keyframes hip{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+    /* Modal for movement guide */
+    dialog#guide{border:0;border-radius:16px;box-shadow:var(--shadow);background:#141821;color:var(--text);padding:0;max-width:980px;width:95%}
+    .guide-wrap{display:grid;grid-template-columns:300px 1fr;gap:14px;padding:16px}
+    .guide-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--stroke)}
+    .guide-title{font-weight:900}
+    .badge{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--stroke);font-size:12px;color:var(--muted);font-weight:800}
+    .list{margin:8px 0 0; padding-left:18px}
+    .list li{margin:6px 0}
+    .grid-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+    /* Toast */
+    .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--surface);color:var(--text);padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--stroke);opacity:0;pointer-events:none;transition:opacity .2s ease}
+    .toast.show{opacity:1}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+      <div class="brand"><div class="logo"></div><div>
+        <div class="pill">FitFlow · Accueil → Morphologie → Programme • Premium: <strong>vidéos réelles</strong> + jauges</div>
+        <h2 style="margin:6px 0 0">Guides de mouvements détaillés et sécurisés</h2>
+      </div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost" id="btnLogin">Se connecter</button>
+        <button class="btn btn-ghost" id="btnLogout">Se déconnecter</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- STEP 1: ACCUEIL -->
+    <section id="step-welcome" class="step active">
+      <div class="card center" style="padding:28px">
+        <h1 style="margin:8px 0 6px">Bienvenue sur FitFlow ✨</h1>
+        <p class="muted" style="max-width:760px">Parcours en 3 étapes : <strong>1)</strong> Accueil, <strong>2)</strong> Morphologie & préférences, <strong>3)</strong> Programme. En Premium, chaque mouvement possède une <strong>vidéo réelle pédagogique</strong> + une **fiche sécurité** (étapes, repères, erreurs, respiration, tempo) et des **jauges d’effort/courbatures**.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn btn-primary" id="goProfile">Commencer</button>
+          <button class="btn btn-alt" id="btnStartTrial">Essai Premium 30j</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: MORPHOLOGIE / PROFIL -->
+    <section id="step-profile" class="step">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Choisis ton type de corps</h2>
+          <p class="muted">Sélectionne un avatar – cela ajuste l’intensité et les priorités.</p>
+          <div class="avatar-row" id="avatarRow">
+            <label class="avatar" data-body="ectomorphe"><div class="avatar-svg" data-avatar="ecto"></div><input type="radio" name="body" value="ectomorphe"></label>
+            <label class="avatar" data-body="mesomorphe"><div class="avatar-svg" data-avatar="meso"></div><input type="radio" name="body" value="mesomorphe" checked></label>
+            <label class="avatar" data-body="endomorphe"><div class="avatar-svg" data-avatar="endo"></div><input type="radio" name="body" value="endomorphe"></label>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Réglages rapides</h2>
+          <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:8px">
+            <div>
+              <label>Poids (kg)</label>
+              <div class="input"><input type="number" id="inWeight" min="30" max="200" step="1" value="78"></div>
+            </div>
+            <div>
+              <label>Objectif</label>
+              <div class="input"><select id="inGoal"><option value="perte">Perte de poids</option><option value="forme" selected>Remise en forme</option><option value="masse">Prise de masse</option><option value="cardio">Cardio</option></select></div>
+            </div>
+            <div>
+              <label>Équipement</label>
+              <div class="input"><select id="inEquip"><option value="aucun" selected>Aucun / maison</option><option value="halteres">Haltères / KB</option><option value="salle">Salle</option></select></div>
+            </div>
+            <div>
+              <label>Durée / séance (<span id="lblDuration">40</span> min)</label>
+              <div class="input"><input type="range" id="inDuration" min="20" max="75" step="5" value="40"></div>
+            </div>
+            <div>
+              <label>Jours / semaine (<span id="lblDays">3</span>)</label>
+              <div class="input"><input type="range" id="inDays" min="2" max="5" step="1" value="3"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+            <button class="btn btn-primary" id="goProgram">Générer mon programme</button>
+            <button class="btn btn-ghost" id="backWelcome">Retour</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: PROGRAMME & ABONNEMENT -->
+    <section id="step-program" class="step">
+      <div class="grid grid-2">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <h2>Ton programme</h2>
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-tab="standard">Standard</button>
+              <button class="tab" data-tab="premium" id="tabPremium">Premium 🔒</button>
+            </div>
+          </div>
+          <p class="muted" id="summaryText">—</p>
+          <div id="programTable"></div>
+        </div>
+
+        <div class="card" id="billingCard">
+          <h2>Abonnement</h2>
+          <p class="muted">Premium = <strong>vidéos réelles</strong> + <strong>jauges effort/courbatures</strong> + fiche sécurité par mouvement.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px">
+            <button class="btn btn-alt" id="btnStartTrial2">Essai Premium 30j</button>
+            <button class="btn btn-primary" id="btnCheckout">S’abonner (5 €)</button>
+            <button class="btn btn-ghost" id="btnManage">Gérer / Annuler</button>
+          </div>
+          <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px">
+            <div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Statut</div><div id="accStatus" style="font-weight:900">Invité</div></div>
+            <div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Fin d’essai</div><div id="accTrialEnd" style="font-weight:900">—</div></div>
+            <div class="card" style="padding:12px"><div class="muted" style="font-size:12px">Prochaine échéance</div><div id="accNextBill" style="font-weight:900">—</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <footer>FitFlow © 2025 — Démo locale. Place tes fichiers dans <code>/videos</code> et (optionnel) <code>/thumbnails</code>. Stripe Checkout/Portal à brancher pour paiements réels.</footer>
+
+  <!-- Modal login -->
+  <dialog id="loginModal" style="border:0;border-radius:16px;padding:0;background:#141821;color:var(--text);box-shadow:var(--shadow)">
+    <form method="dialog" style="padding:16px">
+      <h3 style="margin:0 0 8px">Connexion / Création</h3>
+      <label>Email</label>
+      <div class="input"><input type="email" id="email" placeholder="vous@exemple.fr" required></div>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn btn-primary" id="btnLoginSubmit" value="ok">Continuer</button>
+        <button class="btn btn-ghost">Fermer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal movement guide -->
+  <dialog id="guide">
+    <div class="guide-head">
+      <div class="guide-title" id="gTitle">Mouvement</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge" id="gLevel">Niveau —</span>
+        <button class="btn btn-ghost" onclick="document.getElementById('guide').close()">✖</button>
+      </div>
+    </div>
+    <div class="guide-wrap">
+      <div>
+        <div class="video-wrap">
+          <video class="mv" id="gVideo" controls muted playsinline poster="" data-src="">
+            <source id="gSource" src="" type="video/mp4"/>
+            Votre navigateur ne supporte pas la vidéo.
+          </video>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <div class="badge">Respiration : <span id="gBreath" style="margin-left:6px">—</span></div>
+          <div class="badge">Tempo : <span id="gTempo" style="margin-left:6px">—</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="grid-2col">
+          <div>
+            <h4>Étapes</h4>
+            <ol class="list" id="gSteps"></ol>
+          </div>
+          <div>
+            <h4>Repères</h4>
+            <ul class="list" id="gCues"></ul>
+          </div>
+        </div>
+        <div class="grid-2col" style="margin-top:8px">
+          <div>
+            <h4>Erreurs fréquentes</h4>
+            <ul class="list" id="gErrors"></ul>
+          </div>
+          <div>
+            <h4>Sécurité</h4>
+            <ul class="list" id="gSafety"></ul>
+          </div>
+        </div>
+        <div class="grid-2col" style="margin-top:8px">
+          <div>
+            <h4>Régressions</h4>
+            <ul class="list" id="gReg"></ul>
+          </div>
+          <div>
+            <h4>Progressions</h4>
+            <ul class="list" id="gProg"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+    const QS = (selector, root=document)=>root.querySelector(selector);
+    const QSA = (selector, root=document)=>Array.from(root.querySelectorAll(selector));
+    function now(){return new Date()}
+    function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+    function addMonths(d,n){const x=new Date(d);x.setMonth(x.getMonth()+n);return x}
+    function fmt(d){if(!d)return '—';const x=new Date(d);return x.toLocaleDateString('fr-FR',{year:'numeric',month:'short',day:'2-digit'})}
+
+    function toast(msg){const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000)}
+
+    const LS_KEY='fitflow_user_v5_fixpremium';
+    const price=5;
+    const defaults={weight:78, bodyType:'mesomorphe', goal:'forme', equip:'aucun', duration:40, days:3};
+
+    function loadUser(){try{return JSON.parse(localStorage.getItem(LS_KEY))||null}catch{return null}}
+    function saveUser(u){localStorage.setItem(LS_KEY, JSON.stringify(u))}
+    function ensureUser(){let u=loadUser(); if(!u) return null; if(u.subscription==='trial'&& now()>new Date(u.trialEnd) && !u.canceled){u.subscription='active';u.nextBilling=addMonths(now(),1);saveUser(u)} return u}
+    function isPremiumUnlocked(){const u=ensureUser(); return !!(u && (u.subscription==='trial' || u.subscription==='active'))}
+
+    function goto(step){['welcome','profile','program'].forEach(s=>{const el=$('step-'+s); if(!el) return; el.classList.toggle('active', s===step)})}
+    $('goProfile').addEventListener('click',()=>goto('profile'))
+    $('backWelcome').addEventListener('click',()=>goto('welcome'))
+    $('goProgram').addEventListener('click',()=>{ renderProgram(); goto('program') })
+
+    $('btnLogin').addEventListener('click',()=>$('loginModal').showModal())
+    $('btnLoginSubmit').addEventListener('click',(e)=>{
+      e.preventDefault(); const email=$('email').value.trim(); if(!email) return;
+      const u={email, createdAt:now(), subscription:'none', trialStart:null, trialEnd:null, nextBilling:null, canceled:false, profile:{...defaults}}; saveUser(u);
+      $('loginModal').close(); updateAccountUI();
+    })
+    $('btnLogout').addEventListener('click',()=>{localStorage.removeItem(LS_KEY); updateAccountUI()})
+
+    function startTrial(){let u=ensureUser(); if(!u){$('loginModal').showModal(); return} u.subscription='trial'; u.trialStart=now(); u.trialEnd=addDays(now(),30); u.canceled=false; u.nextBilling=addMonths(now(),1); saveUser(u); updateAccountUI(); toast('Essai Premium activé ✅'); lockPremiumUI(false)}
+    $('btnStartTrial').addEventListener('click',startTrial)
+    $('btnStartTrial2').addEventListener('click',startTrial)
+    $('btnCheckout').addEventListener('click',()=>{let u=ensureUser(); if(!u){$('loginModal').showModal(); return} u.subscription='active'; u.subscribedAt=now(); u.trialStart=null; u.trialEnd=null; u.nextBilling=addMonths(now(),1); u.canceled=false; saveUser(u); updateAccountUI(); toast('Abonnement actif ✅'); lockPremiumUI(false)})
+    $('btnManage').addEventListener('click',()=>{let u=ensureUser(); if(!u){$('loginModal').showModal(); return} u.canceled=!u.canceled; saveUser(u); updateAccountUI(); toast(u.canceled?'Renouvellement arrêté':'Renouvellement réactivé')})
+
+    $('inDuration').addEventListener('input',e=>$('lblDuration').textContent=e.target.value)
+    $('inDays').addEventListener('input',e=>$('lblDays').textContent=e.target.value)
+    QSA('.avatar').forEach(card=>{ card.addEventListener('click',()=>{ QSA('.avatar').forEach(c=>c.classList.remove('selected')); card.classList.add('selected'); const val=card.dataset.body; const u=ensureUser(); if(u){u.profile=u.profile||{...defaults}; u.profile.bodyType=val; saveUser(u)} }) })
+
+    const MOVES = {
+      'Goblet squat': { level:'Débutant–Intermédiaire', breath:'Inspire en descendant, expire en remontant', tempo:'2 s descente • 0–1 s bas • 1–2 s montée',
+        steps:[ 'Tiens un haltère contre la poitrine', 'Pieds largeur épaules, pointes ouvertes', 'Descends hanches arrière, genoux vers l’extérieur', 'Dos neutre, talons au sol', 'Remonte en contractant fessiers' ],
+        cues:['Genoux suivent les pointes','Poitrine haute','Poids milieu du pied'],
+        errors:['Genoux qui rentrent','Dos rond','Talons qui décollent'],
+        safety:['Amplitude sans douleur','Échauffe hanches/chevilles 5 min'],
+        regressions:['Squat à la chaise'], progressions:['Plus lourd','Front/Back squat'] },
+      'Dév. haltères': { level:'Intermédiaire', breath:'Expire en poussant • inspire en descendant', tempo:'2–0–2',
+        steps:['Allonge-toi sur banc, scapulas serrées','Pieds ancrés','Descends au niveau poitrine','Pousse vers le haut'],
+        cues:['Coudes ~45°','Trajectoire en arc léger'],
+        errors:['Coudes trop ouverts','Pont excessif'],
+        safety:['Spotter si lourd','Échauffe coiffe'], regressions:['Pompes inclinées'], progressions:['Barre','Tempo lent'] },
+      'Row unilatéral': { level:'Débutant–Intermédiaire', breath:'Expire en tirant', tempo:'2–1–2',
+        steps:['Main/genou sur banc','Dos plat','Tire coude vers la hanche','Contrôle la descente'], cues:['Épaule basse','Omoplate vers colonne'], errors:['Élan','Rotation du buste'], safety:['Sans douleur lombaire'], regressions:['Élastique'], progressions:['Barre'] },
+      'Row élastique': { level:'Débutant', breath:'Expire en tirant', tempo:'2–1–2', steps:['Fixe l’élastique à nombril','Tire vers le nombril','Relâche lentement'], cues:['Coudes près du corps'], errors:['Dos rond'], safety:['Résistance adaptée'] },
+      'Pompes': { level:'Débutant–Intermédiaire', breath:'Expire en remontant', tempo:'2–0–1', steps:['Mains sous épaules','Corps gainé','Descends la poitrine','Repousse le sol'], cues:['Coudes 30–45°','Alignement tête‑bassin‑talons'], errors:['Bassin qui tombe'], safety:['Prise neutre/poignées si douleur'] },
+      'Planche': { level:'Débutant', breath:'Respiration calme', tempo:'20–60 s', steps:['Coudes sous épaules','Rétroversion légère','Pousse le sol'], cues:['Côtes basses','Fessiers serrés'], errors:['Cambrure lombaire'], safety:['Stop si douleur lombaire'] },
+      'Gainage latéral': { level:'Débutant', breath:'Respiration calme', tempo:'20–45 s/côté', steps:['Coude sous épaule','Hanches hautes'], cues:['Grandis-toi'], errors:['Hanches qui tombent'], safety:['Stop si douleur épaule'] },
+      'KB swing / Montées de genoux': { level:'Intermédiaire', breath:'Expire sur l’explosion', tempo:'Explosif', steps:['Charnière hanches','Dos neutre','Propulse avec hanches'], cues:['Pas un squat','Poids talons'], errors:['Dos rond','Bras tirent trop'], safety:['Apprends le hinge d’abord'] },
+      'Soulevé de terre JT': { level:'Intermédiaire', breath:'Verrouille en haut, respire au retour', tempo:'2–1–2', steps:['Barre proche','Charnière hanches','Descends jusqu’à tension ischios'], cues:['Barre contre cuisses'], errors:['Bas du dos rond'], safety:['Amplitude contrôlée'] },
+      'Fentes (PC)/Fentes haltères': { level:'Débutant–Intermédiaire', breath:'Expire en poussant', tempo:'2–0–2', steps:['Grand pas','Buste haut','Pousse pour revenir'], cues:['Genou suit pointe'], errors:['Genou qui rentre'], safety:['Amplitude confortable'] },
+      'Tractions assistées/Row/pull': { level:'Intermédiaire', breath:'Expire en tirant', tempo:'2–1–2', steps:['Prise neutre/assistée','Poitrine vers barre'], cues:['Omoplates vers poches'], errors:['Balancer'], safety:['Échauffe épaules'] },
+      'Hip hinge': { level:'Débutant', breath:'Respiration diaphragmatique', tempo:'2–1–2', steps:['Pieds hanche','Recule hanches','Dos neutre'], cues:['Genoux souples'], errors:['Arrondir dos'], safety:['Mur repère'] },
+    };
+
+    const VIDEO_SLUG = {
+      'Goblet squat':'goblet-squat', 'Dév. haltères':'dev-halteres', 'Row unilatéral':'row-unilateral', 'Pompes':'pompes', 'Planche':'planche', 'Gainage latéral':'gainage-lateral', 'KB swing / Montées de genoux':'kb-swing', 'Soulevé de terre JT':'souleve-de-terre', 'Fentes (PC)/Fentes haltères':'fentes', 'Row élastique':'row-elastique', 'Tractions assistées/Row/pull':'tractions-assistees'
+    };
+
+    function setVideoSource(videoEl, name){
+      const slug = VIDEO_SLUG[name]; if(!slug){ return false }
+      const src = `videos/${slug}.mp4`; const poster = `thumbnails/${slug}.jpg`;
+      QS('#gSource', videoEl).src = src; videoEl.dataset.src = src; videoEl.setAttribute('poster', poster); videoEl.load();
+      fetch(src, {method:'HEAD'}).then(r=>{ if(!r.ok) fallbackToCartoon(videoEl, name) }).catch(()=> fallbackToCartoon(videoEl, name));
+      return true;
+    }
+
+    function fallbackToCartoon(videoEl, name){ const container = videoEl.parentElement; const fallbackBox = document.createElement('div'); container.replaceChild(fallbackBox, videoEl); renderCartoonVideo(fallbackBox, name); }
+
+    function renderCartoonVideo(el, name){ el.innerHTML=''; const box=document.createElement('div'); box.className='vid'; el.appendChild(box); const type=name.toLowerCase(); const head=document.createElement('div'); head.className='joint'; head.style.left='120px'; head.style.top='20px'; head.style.width='18px'; head.style.height='18px'; box.appendChild(head); const torso=document.createElement('div'); torso.style.position='absolute'; torso.style.left='128px'; torso.style.top='44px'; torso.style.width='4px'; torso.style.height='56px'; torso.style.background='var(--accent2)'; box.appendChild(torso); const hip=document.createElement('div'); hip.className='joint'; hip.style.left='126px'; hip.style.top='96px'; box.appendChild(hip); const arm=document.createElement('div'); arm.style.position='absolute'; arm.style.left='110px'; arm.style.top='50px'; arm.style.width='44px'; arm.style.height='6px'; arm.style.background='var(--accent)'; arm.style.transformOrigin='6px 3px'; box.appendChild(arm); const leg=document.createElement('div'); leg.style.position='absolute'; leg.style.left='126px'; leg.style.top='106px'; leg.style.width='6px'; leg.style.height='40px'; leg.style.background='var(--accent)'; leg.style.transformOrigin='3px 0'; box.appendChild(leg); const leg2=leg.cloneNode(); leg2.style.left='136px'; box.appendChild(leg2); if(type.includes('pompes')||type.includes('dé')||type.includes('haltères')){ arm.style.animation='arm 1.2s ease-in-out infinite'; } if(type.includes('squat')||type.includes('fente')){ hip.style.animation='hip 1.4s ease-in-out infinite'; } if(type.includes('hinge')||type.includes('soulevé')){ torso.style.transformOrigin='top center'; torso.style.animation='hip 1.6s ease-in-out infinite'; } const ground=document.createElement('div'); ground.style.position='absolute'; ground.style.left='0'; ground.style.right='0'; ground.style.bottom='10px'; ground.style.height='4px'; ground.style.background='rgba(255,255,255,.08)'; box.appendChild(ground); }
+
+    function movementMetrics(name){ name = name.toLowerCase(); if(name.includes('squat')||name.includes('fente')) return {effort:75, courb:70, impact:40, cardio:35}; if(name.includes('soulevé')||name.includes('hinge')||name.includes('kb swing')) return {effort:80, courb:65, impact:30, cardio:45}; if(name.includes('pompes')||name.includes('dé')) return {effort:60, courb:35, impact:20, cardio:25}; if(name.includes('row')||name.includes('tractions')) return {effort:65, courb:45, impact:15, cardio:30}; if(name.includes('planche')||name.includes('gainage')) return {effort:50, courb:25, impact:10, cardio:20}; return {effort:55, courb:40, impact:20, cardio:25}; }
+    function gauge(label,val){return `<div class="gauge"><div class="muted" style="font-size:12px">${label}</div><div class="bar"><div class="fill" style="width:${val}%; background:linear-gradient(90deg, ${val>70?'#ff6b6b':val>50?'#ffb14a':'#42d77b'}, var(--accent2))"></div></div></div>`}
+
+    function getProfile(){ const body = document.querySelector('.avatar.selected')?.dataset.body || 'mesomorphe'; return { weight:Number($('inWeight').value||78), bodyType:body, goal:$('inGoal').value, equip:$('inEquip').value, duration:Number($('inDuration').value||40), days:Number($('inDays').value||3) } }
+    function goalMix(goal){switch(goal){case 'perte':return{strength:0.4, cardio:0.4, core:0.2};case 'masse':return{strength:0.6, cardio:0.2, core:0.2};case 'cardio':return{strength:0.3, cardio:0.5, core:0.2};default{return{strength:0.5, cardio:0.3, core:0.2}}}
+    function equipLevel(e){if(e==='aucun')return 0; if(e==='halteres')return 1; return 2}
+    function recWeightTag(p, name){const lvl=equipLevel(p.equip); let tag='Léger'; if(lvl>=1 && p.weight>75) tag='Modéré'; if(lvl===2 && p.weight>=85) tag='Modéré à Lourd'; if(/squat|jambes|fentes/i.test(name)) tag=(lvl>=1?'Modéré':'Léger'); return tag}
+
+    function buildTable(days, rows, showPremium){ let html='<table><thead><tr><th>Jour</th><th>Mouvement</th><th>Charge</th><th>Séries</th><th>Repos</th>'+(showPremium?'<th>Guide</th><th>Jauges</th>':'')+'</tr></thead><tbody>'; days.forEach(d=>{ rows[d.title].forEach((it,i)=>{ html += `<tr><td>${i===0?d.title:''}</td><td>${it.m}</td><td>${it.w}</td><td>${it.s}</td><td>${it.rest}</td>`; if(showPremium){ const met = movementMetrics(it.m); html += `<td><button class='btn btn-ghost' data-guide='${it.m}'>▶ Guide</button></td><td>${gauge('Effort',met.effort)}${gauge('Courbatures',met.courb)}${gauge('Impact',met.impact)}${gauge('Cardio',met.cardio)}</td>`; } html += `</tr>`; }) }) ; html+='</tbody></table>'; return html; }
+
+    function renderProgram(){ const p=getProfile(); const premiumTab = document.querySelector('.tab.active')?.dataset.tab==='premium'; $('summaryText').textContent = `${p.days} jours • ${p.duration}–${Math.min(60,p.duration+10)} min • ${p.goal} • ${p.equip}`; const rest=p.duration>45?'75–90 s':'45–60 s'; const baseDays=[{title:'Lundi'},{title:'Mercredi'},{title:'Vendredi'}]; if(p.days>=4) baseDays.push({title:'Samedi'}); if(p.days>=5) baseDays.push({title:'Dimanche'}); const strength = p.equip==='aucun' ? [ {m:'Squats (poids du corps)', w:'—', s:'3 × 12', rest}, {m:'Pompes', w:'—', s:'3 × 8–12', rest}, {m:'Row élastique', w:'—', s:'3 × 12', rest} ] : [ {m:'Goblet squat', w:recWeightTag(p,'squat'), s:'4 × 8–10', rest}, {m:'Dév. haltères', w:recWeightTag(p,'haut'), s:'4 × 8–10', rest}, {m:'Row unilatéral', w:recWeightTag(p,'row'), s:'3 × 10/bras', rest} ]; const cardio=[ {m:'KB swing / Montées de genoux', w:'—', s:'6 × 20 s', rest:'40 s'} ]; const core=[ {m:'Planche', w:'—', s:'3 × 40–60 s', rest:'45 s'}, {m:'Gainage latéral', w:'—', s:'3 × 30–45 s / côté', rest:'45 s'} ]; const rows={}; const all=[strength,cardio,core]; baseDays.forEach((d,i)=>{ rows[d.title]=all[i%3]; }) ; const unlocked=isPremiumUnlocked(); if(premiumTab && !unlocked){ $('programTable').innerHTML = `<div class="card" style="padding:16px"><p class="muted">Premium requis pour voir les vidéos et jauges.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button class="btn btn-alt" id="ctaTrialInline">Essai Premium 30j</button><button class="btn btn-primary" id="ctaSubInline">S’abonner (5 €)</button></div></div>`; $('ctaTrialInline')?.addEventListener('click',startTrial); $('ctaSubInline')?.addEventListener('click',()=>$('btnCheckout').click()); return;} $('programTable').innerHTML = buildTable(baseDays, rows, premiumTab && unlocked); if(premiumTab && unlocked){ QSA('[data-guide]').forEach(btn=>{ btn.addEventListener('click',()=>openGuide(btn.dataset.guide)) }) } }
+
+    function openGuide(name){ const data = MOVES[name] || MOVES['Hip hinge']; $('gTitle').textContent = name; $('gLevel').textContent = data.level || '—'; $('gBreath').textContent = data.breath || '—'; $('gTempo').textContent = data.tempo || '—'; $('gSteps').innerHTML = (data.steps||[]).map(s=>`<li>${s}</li>`).join(''); $('gCues').innerHTML = (data.cues||[]).map(s=>`<li>${s}</li>`).join(''); $('gErrors').innerHTML = (data.errors||[]).map(s=>`<li>⚠️ ${s}</li>`).join(''); $('gSafety').innerHTML = (data.safety||[]).map(s=>`<li>🛡️ ${s}</li>`).join(''); $('gReg').innerHTML = (data.regressions||[]).map(s=>`<li>⬇️ ${s}</li>`).join(''); $('gProg').innerHTML = (data.progressions||[]).map(s=>`<li>⬆️ ${s}</li>`).join(''); const video = $('gVideo'); const srcOK = setVideoSource(video, name); if(!srcOK){ fallbackToCartoon(video, name) } $('guide').showModal(); }
+
+    function updateAccountUI(){ const u=ensureUser(); $('accStatus').textContent = !u? 'Invité' : (u.subscription==='active'?'Abonné(e)':u.subscription==='trial'?'Essai gratuit':'Gratuit'); $('accTrialEnd').textContent = u?.trialEnd? fmt(u.trialEnd) : '—'; $('accNextBill').textContent = u?.nextBilling? fmt(u.nextBilling) : '—'; lockPremiumUI(!isPremiumUnlocked()); renderProgram(); }
+
+    function lockPremiumUI(locked){ const tab=$('tabPremium'); if(locked){ tab.textContent='Premium 🔒'; tab.classList.remove('active'); document.querySelector('.tab[data-tab="standard"]').classList.add('active'); } else { tab.textContent='Premium'; } }
+
+    function avatarSVG(type){ const colors={ecto:'#76d1ff', meso:'#5ef2c8', endo:'#ffb86b'}; const c = colors[type]||'#8ea2ff'; return `<svg viewBox="0 0 120 80" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="avatar ${type}"><rect x="0" y="0" width="120" height="80" rx="12" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)"/><circle cx="60" cy="30" r="12" fill="${c}"/><rect x="46" y="46" width="28" height="18" rx="8" fill="${c}"/>${type==='ecto'? '<rect x="68" y="46" width="10" height="18" rx="6" fill="'+c+'"/>' : ''}${type==='endo'? '<rect x="40" y="46" width="40" height="20" rx="10" fill="'+c+'"/>' : ''}<text x="60" y="74" fill="#b5c0d9" font-size="10" text-anchor="middle" font-weight="800">${type}</text></svg>`; }
+
+    (function init(){
+      QSA('.avatar-svg').forEach(el=>{ const t=el.dataset.avatar; el.innerHTML = avatarSVG(t) })
+      document.querySelector('[data-body="mesomorphe"]').classList.add('selected');
+      QSA('.tab').forEach(t=>t.addEventListener('click',()=>{
+        const want = t.dataset.tab;
+        if(want==='premium' && !isPremiumUnlocked()){
+          toast('Premium requis — lance un essai gratuit');
+          document.querySelector('.tab[data-tab="standard"]').classList.add('active');
+          document.querySelector('.tab[data-tab="premium"]').classList.remove('active');
+          $('billingCard').scrollIntoView({behavior:'smooth', block:'center'});
+          return;
+        }
+        QSA('.tab').forEach(b=>b.classList.remove('active')); t.classList.add('active'); renderProgram();
+      }))
+
+      const u=ensureUser(); if(u && u.profile){ $('inWeight').value=u.profile.weight||defaults.weight; $('inGoal').value=u.profile.goal||defaults.goal; $('inEquip').value=u.profile.equip||defaults.equip; $('inDuration').value=u.profile.duration||defaults.duration; $('lblDuration').textContent=$('inDuration').value; $('inDays').value=u.profile.days||defaults.days; $('lblDays').textContent=$('inDays').value; QSA('.avatar').forEach(a=>a.classList.remove('selected')); document.querySelector(`[data-body="${u.profile.bodyType||'mesomorphe'}"]`)?.classList.add('selected'); }
+
+      lockPremiumUI(!isPremiumUnlocked());
+      renderProgram();
+    })();
+  </script>
+</body>
+</html>
